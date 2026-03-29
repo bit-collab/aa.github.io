@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AB Collab — Data Science & AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --card: #1a1a26;
+            --accent: #00e5a0;
+            --accent2: #6c5ce7;
+            --text: #e8e8ed;
+            --muted: #8888a0;
+            --border: #2a2a3a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* --- GRAIN OVERLAY --- */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(10,10,15,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: var(--accent);
+            letter-spacing: -0.5px;
+        }
+
+        .logo span { color: var(--accent2); }
+
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--accent); }
+
+        /* --- HERO --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 8rem 4rem 4rem;
+            position: relative;
+        }
+
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at 30% 50%, black 20%, transparent 70%);
+        }
+
+        .hero-tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .hero-tag::before {
+            content: '';
+            width: 40px;
+            height: 1px;
+            background: var(--accent);
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2.8rem, 7vw, 5.5rem);
+            font-weight: 800;
+            line-height: 1.05;
+            margin-bottom: 1.5rem;
+            max-width: 800px;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-desc {
+            font-size: 0.95rem;
+            color: var(--muted);
+            max-width: 520px;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1rem 2.2rem;
+            background: var(--accent);
+            color: var(--bg);
+            text-decoration: none;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border-radius: 0;
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .hero-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,229,160,0.3);
+        }
+
+        .hero-cta svg { width: 16px; height: 16px; }
+
+        /* --- FLOATING ORB --- */
+        .orb {
+            position: absolute;
+            right: 8%;
+            top: 30%;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, var(--accent2), var(--accent), transparent 70%);
+            opacity: 0.12;
+            filter: blur(60px);
+            animation: orbFloat 8s ease-in-out infinite;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.08); }
+        }
+
+        /* --- STATS BAR --- */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1px;
+            background: var(--border);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat {
+            background: var(--surface);
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--muted);
+            margin-top: 0.3rem;
+        }
+
+        /* --- SECTIONS --- */
+        section { padding: 6rem 4rem; }
+
+        .section-tag {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--accent2);
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 3rem;
+        }
+
+        /* --- PROJECTS GRID --- */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .project-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s, border-color 0.4s;
+        }
+
+        .project-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s;
+        }
+
+        .project-card:hover::before { transform: scaleX(1); }
+
+        .project-index {
+            font-family: 'Syne', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--border);
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .project-card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+        }
+
+        .project-card p {
+            color: var(--muted);
+            font-size: 0.82rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tech-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+        .tech-tag {
+            font-size: 0.68rem;
+            padding: 0.35rem 0.8rem;
+            background: rgba(0,229,160,0.08);
+            color: var(--accent);
+            border: 1px solid rgba(0,229,160,0.15);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- SKILLS --- */
+        .skills-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .skill-group h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .skill-group h3::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+        }
+
+        .skill-list { list-style: none; }
+
+        .skill-list li {
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .skill-level {
+            width: 60px;
+            height: 3px;
+            background: var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-level::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            width: var(--level);
+        }
+
+        /* --- CONTACT --- */
+        .contact-block {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 4rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .contact-block h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-block p {
+            color: var(--muted);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .contact-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+
+        .contact-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.8rem;
+            border: 1px solid var(--border);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.3s;
+        }
+
+        .contact-link:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(0,229,160,0.05);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 2rem 4rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            color: var(--muted);
+        }
+
+        /* --- ANIMATIONS --- */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 0.8s forwards;
+        }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .delay-1 { animation-delay: 0.15s; }
+        .delay-2 { animation-delay: 0.3s; }
+        .delay-3 { animation-delay: 0.45s; }
+        .delay-4 { animation-delay: 0.6s; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            nav { padding: 1rem; }
+            .nav-links { display: none; }
+            .hero { padding: 7rem 1.5rem 3rem; }
+            section { padding: 4rem 1.5rem; }
+            .contact-block { padding: 2.5rem 1.5rem; }
+            footer { flex-direction: column; gap: 0.8rem; padding: 2rem 1.5rem; }
+            .orb { width: 200px; height: 200px; right: -5%; top: 15%; }
+            .projects-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="logo">AB<span>.</span>Collab</div>
+        <ul class="nav-links">
+            <li><a href="#projects">Projets</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-grid"></div>
+        <div class="orb"></div>
+        <div class="hero-tag fade-up">Data Science & Intelligence Artificielle</div>
+        <h1 class="fade-up delay-1">
+            Building the <span class="highlight">Future</span> with Data & AI
+        </h1>
+        <p class="hero-desc fade-up delay-2">
+            Data Scientist & AI Engineer — Transforming complex data into actionable intelligence. Based in West Africa, building solutions for real-world impact.
+        </p>
+        <a href="#projects" class="hero-cta fade-up delay-3">
+            Voir les projets
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+        </a>
+    </section>
+
+    <!-- STATS -->
+    <div class="stats-bar">
+        <div class="stat fade-up">
+            <div class="stat-number">15+</div>
+            <div class="stat-label">Projets livrés</div>
+        </div>
+        <div class="stat fade-up delay-1">
+            <div class="stat-number">3+</div>
+            <div class="stat-label">Années d'expérience</div>
+        </div>
+        <div class="stat fade-up delay-2">
+            <div class="stat-number">AI</div>
+            <div class="stat-label">Spécialisation</div>
+        </div>
+        <div class="stat fade-up delay-3">
+            <div class="stat-number">5+</div>
+            <div class="stat-label">Technologies maîtrisées</div>
+        </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <section id="projects">
+        <div class="section-tag fade-up">Portfolio</div>
+        <h2 class="section-title fade-up">Projets sélectionnés</h2>
+        <div class="projects-grid">
+            <div class="project-card fade-up">
+                <div class="project-index">01</div>
+                <h3>KYC Automation Pipeline</h3>
+                <p>Système intelligent de vérification d'identité combinant YOLO, OCR et classification automatique de documents pour la conformité fintech.</p>
+                <div class="tech-tags">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">YOLO</span>
+                    <span class="tech-tag">OCR</span>
+                    <span class="tech-tag">FastAPI</span>
+                </div>
+            </div>
+            <div class="project-card fade-up delay-1">
+                <div class="project-index">02</div>
+                <h3>Voice Assistant — Fintech</h3>
+                <p>Assistant vocal en temps réel avec WebSocket, RAG et handoff opérateur pour le support client d'une fintech ouest-africaine.</p>
+                <div class="tech-tags">
+                    <span class="tech-tag">WebSocket</span>
+                    <span class="tech-tag">Gemini</span>
+                    <span class="tech-tag">ChromaDB</span>
+                    <span class="tech-tag">LiveKit</span>
+                </div>
+            </div>
+            <div class="project-card fade-up delay-2">
+                <div class="project-index">03</div>
+                <h3>RFM Customer Segmentation</h3>
+                <p>Segmentation de 9 800+ clients par analyse RFM avec scoring automatique, exports Excel et API REST complète.</p>
+                <div class="tech-tags">
+                    <span class="tech-tag">Pandas</span>
+                    <span class="tech-tag">PostgreSQL</span>
+                    <span class="tech-tag">FastAPI</span>
+                    <span class="tech-tag">Analytics</span>
+                </div>
+            </div>
+            <div class="project-card fade-up delay-3">
+                <div class="project-index">04</div>
+                <h3>Computer Vision — Paper Pulp</h3>
+                <p>Pipeline de classification d'images microscopiques de pâte à papier avec features morphologiques et analyse multi-classes.</p>
+                <div class="tech-tags">
+                    <span class="tech-tag">OpenCV</span>
+                    <span class="tech-tag">Scikit-learn</span>
+                    <span class="tech-tag">Matplotlib</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills">
+        <div class="section-tag fade-up">Compétences</div>
+        <h2 class="section-title fade-up">Stack technique</h2>
+        <div class="skills-container">
+            <div class="skill-group fade-up">
+                <h3>AI & Machine Learning</h3>
+                <ul class="skill-list">
+                    <li>TensorFlow / PyTorch <div class="skill-level" style="--level:85%"></div></li>
+                    <li>NLP & LLMs (Gemini, RAG) <div class="skill-level" style="--level:90%"></div></li>
+                    <li>Computer Vision (YOLO, OCR) <div class="skill-level" style="--level:80%"></div></li>
+                    <li>Scikit-learn <div class="skill-level" style="--level:90%"></div></li>
+                </ul>
+            </div>
+            <div class="skill-group fade-up delay-1">
+                <h3>Data Engineering</h3>
+                <ul class="skill-list">
+                    <li>Python (Pandas, NumPy) <div class="skill-level" style="--level:95%"></div></li>
+                    <li>PostgreSQL / SQL <div class="skill-level" style="--level:90%"></div></li>
+                    <li>FastAPI / Flask <div class="skill-level" style="--level:88%"></div></li>
+                    <li>Power BI / DAX <div class="skill-level" style="--level:82%"></div></li>
+                </ul>
+            </div>
+            <div class="skill-group fade-up delay-2">
+                <h3>DevOps & Cloud</h3>
+                <ul class="skill-list">
+                    <li>Docker / Linux <div class="skill-level" style="--level:78%"></div></li>
+                    <li>Git / GitHub / CI-CD <div class="skill-level" style="--level:85%"></div></li>
+                    <li>Azure (Speech, Blob) <div class="skill-level" style="--level:72%"></div></li>
+                    <li>WebSocket / LiveKit <div class="skill-level" style="--level:80%"></div></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+        <div class="contact-block fade-up">
+            <h2>Let's Build Something</h2>
+            <p>Intéressé par une collaboration en Data Science, IA ou Fintech ? Discutons.</p>
+            <div class="contact-links">
+                <a href="mailto:your-email@example.com" class="contact-link">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+                    Email
+                </a>
+                <a href="https://github.com/ab-collab" class="contact-link" target="_blank">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    GitHub
+                </a>
+                <a href="https://linkedin.com/in/your-profile" class="contact-link" target="_blank">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                    LinkedIn
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <span>&copy; 2026 AB Collab. All rights reserved.</span>
+        <span>Built with purpose.</span>
+    </footer>
+
+</body>
+</html>
